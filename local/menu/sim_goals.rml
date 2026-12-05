@@ -1,0 +1,37 @@
+<rml>
+
+    <head>
+        <link type="text/template" href="tpl_sim.rml" />
+        <link type="text/rcss" href="rcss/sim_goals.rcss" />
+        <script>
+            function on_joystick(ev, doc)
+                local selector = "sim_objectives"
+                if sim ~= nil and sim.is_showing_stats(doc) then
+                    selector = "midstats_body"
+                end
+                local ele = doc:QuerySelector(selector)
+                if ele ~= nil then
+                    ele.scroll_top = ele.scroll_top + ev.parameters.r_y * 4.0
+                end
+            end
+        </script>
+    </head>
+    <body template="sim" onkex-joystick="on_joystick(event, document)">
+        <sim_diff>
+            $difficultyColon
+            <span data-if="difficulty == 0">$normal</span>
+            <span data-if="difficulty == 1">$hard</span>
+            <span data-if="difficulty == 2">$expert</span>
+        </sim_diff>
+        <sim_objectives>
+            <sim_objective data-for="objectives"
+                           data-class-incomplete="it.state == 0"
+                           data-class-complete="it.state == 1"
+                           data-class-skip="it.state == 2"
+                           data-class-failed="it.state == 3">
+                <sim_objective_box />
+                <sim_objective_desc><span>{{ it.desc }}</span></sim_objective_desc>
+            </sim_objective>
+        </sim_objectives>
+    </body>
+</rml>

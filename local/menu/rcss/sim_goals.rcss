@@ -1,0 +1,258 @@
+sim_container {
+    decorator: image(menu_fg_pause_objectives_16-10 scale-none);
+}
+
+@media (max-aspect-ratio: 16/11) {
+    sim_container {
+        decorator: image(menu_fg_pause_objectives_4-3 scale-none);
+    }
+}
+
+.not_goals {
+    display: none;
+}
+
+sim_tbutton.goals {
+    color: var(--button-active-color);
+    pointer-events: none;
+}
+
+sim_diff {
+    position: absolute;
+    left: 461dp;
+    top: 7dp;
+
+    display: block;
+    width: 362dp;
+    height: 54dp;
+
+    font-size: 22pt;
+    line-height: 54dp;
+    text-align: center;
+}
+
+@media (max-aspect-ratio: 16/11) {
+    sim_diff {
+        left: 319dp;
+    }
+}
+
+sim_objectives {
+    position: absolute;
+    left: 9dp;
+    top: 82dp;
+
+    display: block;
+    width: 1274dp;
+    height: 788dp;
+
+    overflow-y: auto;
+    clip: always;
+}
+
+@media (max-aspect-ratio: 16/11) {
+    sim_objectives {
+        left: 7dp;
+        width: 985dp;
+    }
+}
+
+sim_objective {
+    position: relative;
+    margin-bottom: 12dp;
+    margin-left: auto;
+    margin-right: auto;
+
+    display: block;
+    width: 95%;
+    min-height: 24dp;
+}
+
+sim_objective:first-child {
+    margin-top: 24dp;
+}
+
+sim_objective_box {
+    position: absolute;
+    top: 6dp;
+
+    display: block;
+    width: 24dp;
+    height: 24dp;
+}
+
+sim_objective.incomplete sim_objective_box {
+    decorator: image(objectives_check_empty scale-none);
+}
+
+sim_objective.complete sim_objective_box {
+    decorator: image(objectives_check_completed scale-none);
+}
+
+sim_objective.skip sim_objective_box {
+    decorator: image(objectives_check_cancelled scale-none);
+}
+
+sim_objective.failed sim_objective_box {
+    decorator: image(objectives_check_failed scale-none);
+}
+
+sim_objective_desc {
+    margin-left: 48dp;
+
+    display: block;
+
+    font-family: var(--alt-font-family);
+    font-size: 24pt;
+}
+
+sim_objective.skip sim_objective_desc {
+    color: var(--disabled-color);
+}
+
+/* Standalone mid-mission stats window (matching loading.rcss / post_stats.rml) */
+
+midstats_window {
+    decorator: image(menu_fg_briefing scale-none);
+
+    position: relative;
+
+    display: block;
+    width: 1370dp;
+    height: 1018dp;
+
+    margin-left: auto;
+    margin-right: auto;
+}
+
+midstats_title {
+    position: absolute;
+    left: 41dp;
+    top: 39dp;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 668dp;
+    height: 84dp;
+
+    color: var(--title-color);
+    font-effect: var(--title-font-effect);
+    font-size: var(--title-font-size);
+    text-align: center;
+}
+
+midstats_diff {
+    position: absolute;
+    left: 926dp;
+    top: 39dp;
+
+    display: block;
+    width: 401dp;
+    height: 84dp;
+
+    font-size: 22pt;
+    line-height: 84dp;
+    text-align: center;
+}
+
+midstats_body {
+    position: absolute;
+    left: 66dp;
+    top: 165dp;
+
+    display: block;
+    width: 1238dp;
+    height: 661dp;
+    padding-top: 24dp;
+
+    overflow-y: auto;
+    clip: always;
+}
+
+stat_header {
+    display: block;
+
+    font-family: var(--alt-font-family);
+    font-size: 18pt;
+    text-align: center;
+}
+
+stat_table {
+    border-top: 1dp var(--color);
+
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: 18dp;
+
+    display: table;
+    width: 1180dp;
+
+    font-family: var(--alt-font-family);
+    font-size: 18pt;
+}
+
+stat_table td {
+    text-align: right;
+    padding: 0dp 12dp 0dp 12dp;
+}
+
+stat_table td:first-child {
+    text-align: left;
+}
+
+midstats_buttons {
+    position: absolute;
+    left: 47dp;
+    top: 861dp;
+
+    display: block;
+    width: 1275dp;
+    height: 104dp;
+}
+
+midstats_button {
+    tab-index: auto;
+    nav: auto;
+
+    position: absolute;
+    left: 441dp;
+    top: 0dp;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 393dp;
+    height: 104dp;
+
+    color: var(--button-color);
+    font-size: 26pt;
+    text-align: center;
+}
+
+midstats_button:hover,
+midstats_button:focus {
+    color: var(--button-focus-color);
+}
+
+midstats_button:active {
+    color: var(--button-active-color);
+}
+
+/* Active only when opened via the bound stats key (MidStatView != 0) */
+
+sim_root.midstats sim_image {
+    display: none;
+}
+
+sim_root.midstats sim_container {
+    display: none;
+}
+
+sim_root.midstats menu_container.midstats_container {
+    display: block;
+}
+
+sim_root.midstats menu_action.not_map {
+    display: none;
+}
