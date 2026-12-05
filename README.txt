@@ -48,6 +48,13 @@ Usage & Changing the Keybind
   2. Update sim.STATS_KEY in local/menu/lua/sim.lua to the matching key name
      (e.g. "I", "F10", "TAB") so pressing the same key again closes the screen.
 
+Changelog
+---------
+v1.0
+  - Initial release: mid-mission hotkey to view standalone Mission Stats and
+    Campaign Stats styled after the end-of-level stats screen, including
+    Thief 2 fan mission stats when applicable.
+
 AI Notice
 ---------
 This mod and its documentation were created with AI assistance.
