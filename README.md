@@ -1,91 +1,51 @@
-# Mid-Mission Stats (`mid_mission_stats.kpf`)
+# Mid-Mission Stats
 
-**Author:** Aftonstjarna
+A standalone mod for *Thief: The Dark Project Remastered* (`mid_mission_stats.kpf`) that lets you press a hotkey mid-mission to toggle a `DarkOverlay` window showing your live Mission Stats and Campaign Stats, styled after the game's native menus with configurable panel and backdrop opacity.
 
-Press a hotkey mid-mission to toggle a standalone Mission Stats and Campaign
-Stats screen styled after the end-of-level stats view. Supports both *Thief: The
-Dark Project* and *Thief 2* fan mission stats (**Secrets Found**, **Robots
-Destroyed**, and **Robots Disabled** when applicable) while leaving the pause
-menu, achievements, and end-of-mission debriefing unaffected.
+Because the stats window renders directly through `DarkOverlay`, gameplay continues while it is open (the mission does not pause) and the entire mod is packaged in a single `.kpf` archive with no `local/` folder overrides required.
 
-## Included Files
+## What It Shows
 
-- `mods/mid_mission_stats.kpf`
-- `local/menu/tpl_sim.rml`
-- `local/menu/sim_goals.rml`
-- `local/menu/lua/sim.lua`
-- `local/menu/rcss/sim_goals.rcss`
+- **Header:** Current mission title and difficulty (`Normal`, `Hard`, or `Expert`).
+- **Mission Stats:** Elapsed time, Loot collected / Mission total, Pockets Picked, Locks Picked, Secrets, Backstabs, Knockouts, Aerials, Innocents Killed, Others Killed, Bodies Discovered, Detections, Damage Dealt / Taken, Healing Taken, plus *Thief 2* / fan mission Robot counters when non-zero. Total mission loot is scanned once on demand when you first open the panel in a mission or loaded save.
+- **Campaign Stats (optional):** Cumulative Time, Loot, and Damage Dealt / Taken across prior completed missions plus the current mission.
 
 ## Installation
 
-1. Open your *Thief: The Dark Project Remastered* install folder
-   (In Steam: right-click the game → **Manage** → **Browse local files**).
-2. Copy `mid_mission_stats.kpf` into `mods/` and extract/copy the `local/`
-   folder into your install folder so the menu files sit under `local/menu/`.
-3. **Add the `-local` launch option in Steam** (required so the game loads the
-   menu files in `local/`):
-   - In Steam, right-click **Thief: The Dark Project Remastered** → **Properties**
-     → **General** → **Launch Options** and add `-local`.
-   - *(If launching outside Steam, pass `-local` to `Thief1Remastered.exe`.)*
-4. Launch the game, open **Extras** → **Mods**, enable **Mid-Mission Stats**,
-   and click **Apply**. *(Alternatively, add `kpf:/mods/mid_mission_stats` to
-   `mod_path` in `cam_user.cfg`.)*
-5. **Required keybind setup (`user.bnd`):**
-   Open `user.bnd` in your Saved Games config folder:
+1. Copy `mid_mission_stats.kpf` into `<Thief Install Directory>/mods/`.
+2. Enable **Mid-Mission Stats** in the in-game Mods menu if needed.
 
-   - **Windows:**
-     ```text
-     %USERPROFILE%\Saved Games\Nightdive Studios\Thief Remastered\user.bnd
-     ```
-   - **Linux / SteamOS (Proton):**
-     ```text
-     ~/.local/share/Steam/steamapps/compatdata/4200960/pfx/drive_c/users/steamuser/Saved Games/Nightdive Studios/Thief Remastered/user.bnd
-     ```
+No `local/` folder setup or `-local` launch option is needed.
 
-   Add the hotkey binding:
+## Usage & Keybinds
 
-   ```text
-   bind i "set mid_stats_open 1"
-   ```
+- Press `I` during a mission to open the stats panel (built-in default when `"set mid_stats_open 1"` has no custom binding in `user.bnd`).
+- Press your bound key again or `Esc` to close the panel.
+- To bind a different keyboard/mouse or gamepad button, either:
+  - Configure **Open Mission Stats (KBM)** / **Open Mission Stats (Gamepad)** in-game under **Extras** → **Mod Config** → **Mid-Mission Stats** with the optional [Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm), or
+  - Add a binding to `user.bnd`:
+    ```text
+    bind <key> "set mid_stats_open 1"
+    ```
 
-### Example `local/` folder layout
+## Configuration
 
-Place `local/` in the root of your game install folder (alongside the base
-`menu/` folder; multiple `-local` mods share `local/menu/`):
+Settings can be changed in-game through [Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm) under **Extras** → **Mod Config** → **Mid-Mission Stats**, or by adding variables directly to `cam_user.cfg`:
 
-```text
-Thief The Dark Project Remastered/
-└── local/
-    └── menu/
-        ├── lua/
-        │   └── sim.lua
-        ├── rcss/
-        │   └── sim_goals.rcss
-        ├── sim_goals.rml
-        └── tpl_sim.rml
-```
-
-![Example local folder layout](docs/local-folder-layout.jpg)
-
-## Usage & Changing the Keybind
-
-If you have **[Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm)**
-installed, both keybinds (KBM and Gamepad) can be configured in-game under
-**Extras** → **Mod Config** → **Mid-Mission Stats** (no extra files needed).
-
-- Press `I` during a mission to open the Mission Stats screen.
-- Press `I`, `Enter`, `Escape`, or click **Continue** to close it and resume
-  gameplay.
-- To use a different key:
-  1. Update the binding in `user.bnd`:
-     ```text
-     bind <key> "set mid_stats_open 1"
-     ```
-  2. Update `sim.STATS_KEY` in `local/menu/lua/sim.lua` to the matching key
-     name (e.g. `"I"`, `"F10"`, `"TAB"`) so pressing the same key again closes
-     the screen.
+| Variable | Values / Range | Default | Description |
+| --- | --- | --- | --- |
+| `mid_stats_bg_opacity` | `10` – `100` | `85` | Panel background opacity percentage. |
+| `mid_stats_scrim_opacity` | `0` – `90` | `40` | Full-screen backdrop dim opacity percentage (`0` turns off backdrop dimming). |
+| `mid_stats_position` | `0`, `1`, `2` | `0` | Panel placement (`0` Center, `1` Top-Left, `2` Top-Right). |
+| `mid_stats_show_campaign` | `0` or `1` | `1` | Show cumulative Campaign Stats beneath Mission Stats (`1` = on, `0` = off). |
 
 ## Changelog
+
+### v2.0.0
+- Redesigned Mid-Mission Stats as a self-contained single-`.kpf` `DarkOverlay` window styled after the game's native menus—no `local/` folder overrides or `-local` launch option required.
+- Added configurable panel background opacity (`mid_stats_bg_opacity`), full-screen backdrop dim opacity (`mid_stats_scrim_opacity`), panel placement (`mid_stats_position`), and Campaign Stats toggle (`mid_stats_show_campaign`) in `cam_user.cfg` and [Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm).
+- Added built-in `I` default toggle when `"set mid_stats_open 1"` is unbound in `user.bnd`, plus `Esc` to close the panel while open.
+- Added live Mission Time and stat updates while the overlay is open while keeping total mission loot cached on demand per mission/save load.
 
 ### v1.1.0
 - Added optional [Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm) integration to configure both KBM and Gamepad keybinds in-game.
