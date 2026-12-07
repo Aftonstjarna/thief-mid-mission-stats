@@ -14,9 +14,6 @@ g_MidMissionStatsState <- {
 	initialized = false,
 	lastPlayer = 0,
 	lastSimTime = -1,
-	cachedLootTotal = -1,
-	lastLootScanTime = -1,
-	lastQuickSyncTime = -1,
 	viewOpenedAtSimTime = -1
 };
 
@@ -74,15 +71,10 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 		return total;
 	}
 
-	function SyncStats(player, simTime, fullLootScan) {
-		local st = g_MidMissionStatsState;
-		if (fullLootScan || st.cachedLootTotal < 0) {
-			st.cachedLootTotal = ComputeMissionTotalLoot();
-			st.lastLootScanTime = simTime;
-		}
-
+	function SyncStats(player, simTime) {
+		local scannedLootTotal = ComputeMissionTotalLoot();
 		local playerLoot = ComputePlayerLoot(player);
-		local totalLoot = (st.cachedLootTotal < playerLoot) ? playerLoot : st.cachedLootTotal;
+		local totalLoot = (scannedLootTotal < playerLoot) ? playerLoot : scannedLootTotal;
 		local dmgDealt = GetQuestInt("DrSDmgDealt");
 		local dmgTaken = GetQuestInt("DrSDmgTaken");
 
@@ -93,8 +85,6 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 		Quest.Set("MidStatCampLoot", GetQuestInt("DrSCmLoot") + playerLoot);
 		Quest.Set("MidStatCampDmgDeal", GetQuestInt("DrSCmDmgDeal") + dmgDealt);
 		Quest.Set("MidStatCampDmgTake", GetQuestInt("DrSCmDmgTake") + dmgTaken);
-
-		st.lastQuickSyncTime = simTime;
 	}
 
 	function DrawHUD() {
@@ -117,12 +107,8 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 
 			if (reloaded) {
 				st.initialized = true;
-				st.cachedLootTotal = -1;
-				st.lastLootScanTime = -1;
-				st.lastQuickSyncTime = -1;
 				st.viewOpenedAtSimTime = -1;
 				Quest.Set("MidStatView", 0);
-				SyncStats(player, simTime, true);
 			}
 
 			if (st.viewOpenedAtSimTime >= 0 && simTime != st.viewOpenedAtSimTime) {
@@ -132,16 +118,11 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 
 			if (Engine.ConfigIsDefined("mid_stats_open")) {
 				Debug.Command("unset", "mid_stats_open");
-				SyncStats(player, simTime, true);
+				SyncStats(player, simTime);
 				Quest.Set("MidStatView", 1);
 				st.viewOpenedAtSimTime = simTime;
 				Debug.Command("objectives");
 				return;
-			}
-
-			local needLootScan = (st.lastLootScanTime < 0 || simTime - st.lastLootScanTime >= 2000);
-			if (needLootScan || st.lastQuickSyncTime < 0 || simTime - st.lastQuickSyncTime >= 250) {
-				SyncStats(player, simTime, needLootScan);
 			}
 		} catch (e) {
 			print("[MidStats] Error in DrawHUD: " + e);
