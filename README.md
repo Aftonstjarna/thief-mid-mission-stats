@@ -41,6 +41,9 @@ Settings can be changed in-game through [Mod Configuration Menu (MCM)](https://g
 
 ## Changelog
 
+### v2.0.1
+- Fixed a crash after loading a save from the pause menu by enabling `DarkOverlay` keyboard capture inside `DrawHUD()` instead of at script load time.
+
 ### v2.0.0
 - Redesigned Mid-Mission Stats as a self-contained single-`.kpf` `DarkOverlay` window styled after the game's native menus—no `local/` folder overrides or `-local` launch option required.
 - Added configurable panel background opacity (`mid_stats_bg_opacity`), full-screen backdrop dim opacity (`mid_stats_scrim_opacity`), panel placement (`mid_stats_position`), and Campaign Stats toggle (`mid_stats_show_campaign`) in `cam_user.cfg` and [Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm).

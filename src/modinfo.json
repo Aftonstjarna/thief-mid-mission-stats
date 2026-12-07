@@ -1,6 +1,6 @@
 {
   "title": "Mid-Mission Stats",
   "author": "Aftonstjarna",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Press a button mid-level to view live Mission Stats and Campaign Stats in a standalone DarkOverlay window with configurable background opacity."
 }
