@@ -884,8 +884,7 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 
 g_MidMissionStatsOverlay <- MidMissionStatsOverlay();
 DarkOverlay.AddHandler(g_MidMissionStatsOverlay);
-try {
-	DarkOverlay.SetKeyboardInputCapture(true);
-} catch (e) {
-}
+// Keyboard capture is enabled inside DrawHUD() instead of here at script load
+// time so loading a save from the pause menu does not attach the overlay input
+// region to a suspended Game Mode's root_region.
 print("[MidStats] Mid-Mission Stats DarkOverlay handler registered.");
