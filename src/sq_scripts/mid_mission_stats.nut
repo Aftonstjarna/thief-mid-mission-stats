@@ -132,4 +132,4 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 
 g_MidMissionStatsOverlay <- MidMissionStatsOverlay();
 DarkOverlay.AddHandler(g_MidMissionStatsOverlay);
-print("[MidStats] Mid-Mission Stats v1.0 registered.");
+print("[MidStats] Mid-Mission Stats v1.1.0 registered.");

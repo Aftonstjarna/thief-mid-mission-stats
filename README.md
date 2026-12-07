@@ -69,6 +69,10 @@ Thief The Dark Project Remastered/
 
 ## Usage & Changing the Keybind
 
+If you have **[Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm)**
+installed, both keybinds (KBM and Gamepad) can be configured in-game under
+**Extras** → **Mod Config** → **Mid-Mission Stats** (no extra files needed).
+
 - Press `I` during a mission to open the Mission Stats screen.
 - Press `I`, `Enter`, `Escape`, or click **Continue** to close it and resume
   gameplay.
@@ -82,6 +86,11 @@ Thief The Dark Project Remastered/
      the screen.
 
 ## Changelog
+
+### v1.1.0
+- Added optional [Mod Configuration Menu (MCM)](https://github.com/Aftonstjarna/thief-mcm) integration to configure both KBM and Gamepad keybinds in-game.
+- Synced mission and campaign stats on demand when opening the stats screen instead of polling during gameplay, eliminating background world scans while still counting dynamically spawned loot.
+- Converted README to Markdown with full `-local` Steam launch option setup instructions and folder layout example.
 
 ### v1.0
 - Initial release: mid-mission hotkey to view standalone Mission Stats and
