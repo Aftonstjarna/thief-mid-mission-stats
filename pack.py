@@ -6,8 +6,8 @@ import shutil
 import zipfile
 from pathlib import Path
 
-MOD_NAME = 'mid_mission_stats'
-README_NAME = 'mid_mission_stats-README.md'
+MOD_NAME = 'ae_mms'
+README_NAME = 'ae_mms-README.md'
 NON_EXTERNAL_DIRS = {"src", "dist", "build", "scripts", "tests", "docs", "__pycache__"}
 
 
