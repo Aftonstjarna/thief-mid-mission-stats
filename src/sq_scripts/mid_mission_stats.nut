@@ -36,45 +36,70 @@ g_MidStatsState <- {
 	lastPw = -1,
 	lastPh = -1,
 	lastScrimAlpha = -1,
-	lastBgAlpha = -1
+	lastBgAlpha = -1,
+	bgPct = 85
 };
 
 class MidMissionStatsOverlay extends IDarkOverlayHandler {
 	static CMD_OPEN = "set mid_stats_open 1";
 	m_sawKeyDown = false;
 
-	// Native menu palette (matches base.kpf:menu/rcss/common.rcss)
-	static COL_TEXT_R = 239;
-	static COL_TEXT_G = 215;
-	static COL_TEXT_B = 191;
+	// Thief Options taste palette (taste/thief-options/index.html)
+	static COL_INK_R = 57;
+	static COL_INK_G = 150;
+	static COL_INK_B = 16;
 
-	static COL_WHITE_R = 251;
-	static COL_WHITE_G = 251;
-	static COL_WHITE_B = 254;
+	static COL_FOCUS_R = 148;
+	static COL_FOCUS_G = 255;
+	static COL_FOCUS_B = 82;
 
-	static COL_GOLD_R = 222;
-	static COL_GOLD_G = 223;
-	static COL_GOLD_B = 66;
+	static COL_ACTIVE_R = 222;
+	static COL_ACTIVE_G = 223;
+	static COL_ACTIVE_B = 66;
+
+	static COL_VALUE_R = 251;
+	static COL_VALUE_G = 251;
+	static COL_VALUE_B = 254;
+
+	static COL_WARM_R = 239;
+	static COL_WARM_G = 215;
+	static COL_WARM_B = 191;
 
 	static COL_MUTED_R = 148;
 	static COL_MUTED_G = 150;
 	static COL_MUTED_B = 148;
 
-	static COL_FRAME_R = 128;
-	static COL_FRAME_G = 107;
-	static COL_FRAME_B = 78;
+	static COL_KEYCAP_BORDER_R = 105;
+	static COL_KEYCAP_BORDER_G = 105;
+	static COL_KEYCAP_BORDER_B = 105;
 
-	static COL_FRAME_INNER_R = 58;
-	static COL_FRAME_INNER_G = 49;
-	static COL_FRAME_INNER_B = 38;
+	static COL_KEYCAP_BG_R = 89;
+	static COL_KEYCAP_BG_G = 89;
+	static COL_KEYCAP_BG_B = 89;
 
-	static COL_CORNER_R = 192;
-	static COL_CORNER_G = 160;
-	static COL_CORNER_B = 110;
+	static COL_KEYCAP_INK_R = 205;
+	static COL_KEYCAP_INK_G = 205;
+	static COL_KEYCAP_INK_B = 205;
 
-	static COL_DIVIDER_R = 78;
-	static COL_DIVIDER_G = 65;
-	static COL_DIVIDER_B = 49;
+	static COL_IRON_OUTER_R = 50;
+	static COL_IRON_OUTER_G = 49;
+	static COL_IRON_OUTER_B = 55;
+
+	static COL_IRON_GROOVE_R = 8;
+	static COL_IRON_GROOVE_G = 8;
+	static COL_IRON_GROOVE_B = 10;
+
+	static COL_IRON_INNER_R = 36;
+	static COL_IRON_INNER_G = 35;
+	static COL_IRON_INNER_B = 41;
+
+	static COL_RUST_ACCENT_R = 90;
+	static COL_RUST_ACCENT_G = 45;
+	static COL_RUST_ACCENT_B = 26;
+
+	static COL_FOOTER_RULE_R = 30;
+	static COL_FOOTER_RULE_G = 30;
+	static COL_FOOTER_RULE_B = 34;
 
 	function ClampInt(val, minVal, maxVal) {
 		if (val < minVal) {
@@ -118,21 +143,34 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 		}
 	}
 
-	function GetCloseHintText() {
-		local keyText = "[I]";
+	function GetToggleKeyLabel() {
+		local keyText = "I";
 		try {
 			if (HasCustomBind()) {
 				local desc = DarkUI.DescribeKeyBinding(CMD_OPEN);
 				if (desc != null) {
 					local s = TrimString(desc.tostring());
 					if (s != "") {
-						keyText = s;
+						local sep = s.find(" or ");
+						if (sep != null) {
+							s = TrimString(s.slice(0, sep));
+						}
+						if (s.len() >= 2 && s[0] == '[' && s[s.len() - 1] == ']') {
+							s = TrimString(s.slice(1, s.len() - 1));
+						}
+						if (s != "") {
+							keyText = s;
+						}
 					}
 				}
 			}
 		} catch (e) {
 		}
-		return keyText + " or [Esc] Close";
+		return keyText;
+	}
+
+	function MeasureKeycapWidth(label) {
+		return MeasureTextWidth(label) + 14;
 	}
 
 	function FormatSimTime(ms) {
@@ -308,10 +346,17 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 
 		local pocketOk = GetQuestInt("DrSPocketOK");
 		local pocketCnt = GetQuestInt("DrSPocketCnt");
+		local locks = GetQuestInt("DrSLockPick");
 		local secrets = GetQuestInt("DrSSecrets");
 		local secretsTotal = GetQuestInt("DrSScrtCnt");
+		local backstabs = GetQuestInt("DrSBackStabs");
+		local knockouts = GetQuestInt("DrSKnockout");
+		local aerials = GetQuestInt("DrSAerials");
+		local bodies = GetQuestInt("DrSBodyFound");
+		local detected = GetQuestInt("DrAchDetected");
 		local dmgDealt = GetQuestInt("DrSDmgDealt");
 		local dmgTaken = GetQuestInt("DrSDmgTaken");
+		local healing = GetQuestInt("DrSHealing");
 		local innocents = GetQuestInt("DrSInnocent");
 		local kills = GetQuestInt("DrSKills");
 		local othersKilled = kills - innocents;
@@ -321,28 +366,29 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 		local robotsKilled = GetQuestInt("DrSRobotsKilled");
 		local robotsDeactivated = GetQuestInt("DrSRobotsDeactivated");
 
+		local lootStyle = (totalLoot > 0 && playerLoot >= totalLoot) ? "focus" : "boxed";
 		local missionRows = [
-			["Time", FormatSimTime(simTime), false],
-			["Loot", playerLoot + " / " + totalLoot, true],
-			["Pockets Picked", (pocketOk > 0) ? (pocketCnt + " / " + pocketOk) : ("" + pocketCnt), pocketCnt > 0],
-			["Locks Picked", "" + GetQuestInt("DrSLockPick"), GetQuestInt("DrSLockPick") > 0],
-			["Secrets", (secretsTotal > 0) ? (secrets + " / " + secretsTotal) : ("" + secrets), secrets > 0],
-			["Backstabs", "" + GetQuestInt("DrSBackStabs"), GetQuestInt("DrSBackStabs") > 0],
-			["Knockouts", "" + GetQuestInt("DrSKnockout"), GetQuestInt("DrSKnockout") > 0],
-			["Aerials", "" + GetQuestInt("DrSAerials"), GetQuestInt("DrSAerials") > 0],
-			["Innocents Killed", "" + innocents, innocents > 0],
-			["Others Killed", "" + othersKilled, othersKilled > 0],
-			["Bodies Discovered", "" + GetQuestInt("DrSBodyFound"), GetQuestInt("DrSBodyFound") > 0],
-			["Detections", "" + GetQuestInt("DrAchDetected"), GetQuestInt("DrAchDetected") > 0],
-			["Damage Dealt / Taken", dmgDealt + " / " + dmgTaken, dmgDealt > 0 || dmgTaken > 0],
-			["Healing Taken", "" + GetQuestInt("DrSHealing"), GetQuestInt("DrSHealing") > 0]
+			["Time", FormatSimTime(simTime), "value"],
+			["Loot", playerLoot + " / " + totalLoot, lootStyle],
+			["Pockets Picked", (pocketOk > 0) ? (pocketCnt + " / " + pocketOk) : ("" + pocketCnt), (pocketCnt > 0) ? "value" : "muted"],
+			["Locks Picked", "" + locks, (locks > 0) ? "value" : "muted"],
+			["Secrets", (secretsTotal > 0) ? (secrets + " / " + secretsTotal) : ("" + secrets), (secrets > 0) ? "value" : "muted"],
+			["Backstabs", "" + backstabs, (backstabs > 0) ? "value" : "muted"],
+			["Knockouts", "" + knockouts, (knockouts > 0) ? "value" : "muted"],
+			["Aerials", "" + aerials, (aerials > 0) ? "value" : "muted"],
+			["Innocents Killed", "" + innocents, (innocents > 0) ? "value" : "muted"],
+			["Others Killed", "" + othersKilled, (othersKilled > 0) ? "value" : "muted"],
+			["Bodies Discovered", "" + bodies, (bodies > 0) ? "value" : "muted"],
+			["Detections", "" + detected, (detected > 0) ? "value" : "muted"],
+			["Damage Dealt / Taken", dmgDealt + " / " + dmgTaken, (dmgDealt > 0 || dmgTaken > 0) ? "value" : "muted"],
+			["Healing Taken", "" + healing, (healing > 0) ? "value" : "muted"]
 		];
 
 		if (robotsKilled > 0) {
-			missionRows.append(["Robots Killed", "" + robotsKilled, true]);
+			missionRows.append(["Robots Killed", "" + robotsKilled, "value"]);
 		}
 		if (robotsDeactivated > 0) {
-			missionRows.append(["Robots Deactivated", "" + robotsDeactivated, true]);
+			missionRows.append(["Robots Deactivated", "" + robotsDeactivated, "value"]);
 		}
 
 		local sections = [
@@ -360,9 +406,9 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 			sections.append({
 				title = "CAMPAIGN STATS",
 				rows = [
-					["Time", FormatSimTime(campTime), false],
-					["Loot", "" + campLoot, true],
-					["Damage Dealt / Taken", campDmgDeal + " / " + campDmgTake, campDmgDeal > 0 || campDmgTake > 0]
+					["Time", FormatSimTime(campTime), "value"],
+					["Loot", "" + campLoot, "boxed"],
+					["Damage Dealt / Taken", campDmgDeal + " / " + campDmgTake, (campDmgDeal > 0 || campDmgTake > 0) ? "value" : "muted"]
 				]
 			});
 		}
@@ -370,14 +416,15 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 		return {
 			title = GetMissionTitle(),
 			difficulty = GetDifficultyLabel(),
-			hint = GetCloseHintText(),
+			toggleKey = GetToggleKeyLabel(),
 			sections = sections
 		};
 	}
 
 	function ComputeLayout(canvasW, canvasH, snap) {
 		local fontH = MeasureFontHeight();
-		local padX = 24;
+		local bezel = 12;
+		local padX = bezel + 18;
 		local colGap = 28;
 
 		local maxLabelW = 0;
@@ -391,6 +438,9 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 			foreach (row in sec.rows) {
 				local lw = MeasureTextWidth(row[0]);
 				local vw = MeasureTextWidth(row[1]);
+				if (row[2] == "boxed" || row[2] == "focus") {
+					vw += 12;
+				}
 				if (lw > maxLabelW) {
 					maxLabelW = lw;
 				}
@@ -401,13 +451,15 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 			}
 		}
 
-		local hintW = MeasureTextWidth(snap.hint);
+		local footerLeftW = MeasureKeycapWidth("Esc") + 8 + MeasureTextWidth("Close");
+		local footerRightW = MeasureKeycapWidth(snap.toggleKey) + 8 + MeasureTextWidth("Toggle");
+		local footerNeededW = footerLeftW + footerRightW + 28;
 		local diffW = MeasureTextWidth(snap.difficulty);
 		local titleW = MeasureTextWidth(snap.title);
 
 		local contentW = maxLabelW + colGap + maxValueW;
-		if (hintW + 16 > contentW) {
-			contentW = hintW + 16;
+		if (footerNeededW > contentW) {
+			contentW = footerNeededW;
 		}
 		if (contentW < 340) {
 			contentW = 340;
@@ -421,29 +473,29 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 			contentW = headerNeededW;
 		}
 
-		local pw = ClampInt(contentW + padX * 2, 360, maxPanelW);
+		local pw = ClampInt(contentW + padX * 2, 380, maxPanelW);
 
 		// Compute vertical spacing and compact gracefully on lower resolutions
-		local rowH = fontH + 5;
-		local secHeaderH = fontH + 8;
+		local rowH = fontH + 6;
+		local secHeaderH = fontH + 10;
 		local secGap = 12;
-		local headerH = fontH + 28;
-		local topGap = 12;
-		local footerH = fontH + 18;
+		local headerH = bezel + fontH + 16;
+		local topGap = 14;
+		local footerH = fontH + 22;
 		local secCount = snap.sections.len();
 
-		local ph = headerH + topGap + secCount * secHeaderH + totalRows * rowH + secCount * secGap + footerH;
+		local ph = headerH + topGap + secCount * secHeaderH + totalRows * rowH + secCount * secGap + footerH + bezel;
 		local maxPanelH = canvasH - 36;
 		if (ph > maxPanelH && totalRows > 0) {
-			rowH = fontH + 2;
-			secHeaderH = fontH + 5;
+			rowH = fontH + 3;
+			secHeaderH = fontH + 6;
 			secGap = 8;
-			headerH = fontH + 20;
+			headerH = bezel + fontH + 10;
 			topGap = 8;
-			footerH = fontH + 14;
-			ph = headerH + topGap + secCount * secHeaderH + totalRows * rowH + secCount * secGap + footerH;
+			footerH = fontH + 16;
+			ph = headerH + topGap + secCount * secHeaderH + totalRows * rowH + secCount * secGap + footerH + bezel;
 		}
-		ph = ClampInt(ph, 200, maxPanelH);
+		ph = ClampInt(ph, 220, maxPanelH);
 
 		local posMode = GetConfigInt("mid_stats_position", 0);
 		local px = (canvasW - pw) / 2;
@@ -463,6 +515,7 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 			py = py,
 			pw = pw,
 			ph = ph,
+			bezel = bezel,
 			padX = padX,
 			fontH = fontH,
 			rowH = rowH,
@@ -692,6 +745,7 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 
 			local bgPct = ClampInt(GetConfigInt("mid_stats_bg_opacity", 85), 10, 100);
 			local scrimPct = ClampInt(GetConfigInt("mid_stats_scrim_opacity", 40), 0, 90);
+			st.bgPct = bgPct;
 			local bgAlpha = (bgPct * 255 + 50) / 100;
 			local scrimAlpha = (scrimPct * 255 + 50) / 100;
 
@@ -739,11 +793,23 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 		DarkOverlay.DrawLine(x1, y, x2, y);
 	}
 
-	function DrawShadowText(text, x, y, r, g, b) {
-		DarkOverlay.SetTextColor(8, 9, 12);
-		DarkOverlay.DrawString(text, x + 1, y + 1);
+	function DrawText(text, x, y, r, g, b, useFallbackShadow) {
+		if (useFallbackShadow) {
+			DarkOverlay.SetTextColor(0, 0, 0);
+			DarkOverlay.DrawString(text, x + 1, y + 1);
+		}
 		DarkOverlay.SetTextColor(r, g, b);
 		DarkOverlay.DrawString(text, x, y);
+	}
+
+	function DrawKeycap(label, x, y, fontH, useFallbackShadow) {
+		local kw = MeasureKeycapWidth(label);
+		local kh = fontH + 6;
+		DrawRectFrame(x, y, kw, kh, COL_KEYCAP_BORDER_R, COL_KEYCAP_BORDER_G, COL_KEYCAP_BORDER_B);
+		DrawRectFrame(x + 1, y + 1, kw - 2, kh - 2, COL_KEYCAP_BORDER_R, COL_KEYCAP_BORDER_G, COL_KEYCAP_BORDER_B);
+		DrawRectFrame(x + 2, y + 2, kw - 4, kh - 4, COL_KEYCAP_BG_R, COL_KEYCAP_BG_G, COL_KEYCAP_BG_B);
+		DrawText(label, x + 7, y + 3, COL_KEYCAP_INK_R, COL_KEYCAP_INK_G, COL_KEYCAP_INK_B, useFallbackShadow);
+		return kw;
 	}
 
 	function DrawHUD() {
@@ -771,67 +837,98 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 				st.layout = lay;
 			}
 
+			local bgPct = ClampInt(GetConfigInt("mid_stats_bg_opacity", st.bgPct), 10, 100);
+			local useFallbackShadow = bgPct < 50;
+
 			local px = lay.px;
 			local py = lay.py;
 			local pw = lay.pw;
 			local ph = lay.ph;
+			local bezel = lay.bezel;
 			local innerL = px + lay.padX;
 			local innerR = px + pw - lay.padX;
 
-			// Double antique-bronze frame + corner L-brackets matching Thief menus
-			DrawRectFrame(px, py, pw, ph, COL_FRAME_R, COL_FRAME_G, COL_FRAME_B);
-			if (pw > 16 && ph > 16) {
-				DrawRectFrame(px + 3, py + 3, pw - 6, ph - 6, COL_FRAME_INNER_R, COL_FRAME_INNER_G, COL_FRAME_INNER_B);
-				DrawCornerBrackets(px + 3, py + 3, pw - 6, ph - 6, 12, COL_CORNER_R, COL_CORNER_G, COL_CORNER_B);
+			// Cast-iron vault bezel + recessed groove + inner viewport seam
+			DrawRectFrame(px, py, pw, ph, COL_IRON_OUTER_R, COL_IRON_OUTER_G, COL_IRON_OUTER_B);
+			if (pw > bezel * 2 + 8 && ph > bezel * 2 + 8) {
+				DrawRectFrame(px + 2, py + 2, pw - 4, ph - 4, COL_IRON_GROOVE_R, COL_IRON_GROOVE_G, COL_IRON_GROOVE_B);
+				DrawCornerBrackets(px + 4, py + 4, pw - 8, ph - 8, 8, COL_RUST_ACCENT_R, COL_RUST_ACCENT_G, COL_RUST_ACCENT_B);
+				DrawRectFrame(px + bezel, py + bezel, pw - bezel * 2, ph - bezel * 2, COL_IRON_INNER_R, COL_IRON_INNER_G, COL_IRON_INNER_B);
 			}
 
-			// Header band: Mission title (left) + Difficulty (right)
+			// Header: Mission title (warm parchment) + Difficulty (active yellow)
 			local snap = st.snapshot;
 			local diffW = MeasureTextWidth(snap.difficulty);
 			local diffX = innerR - diffW;
-			local headerTextY = py + (lay.headerH - lay.fontH) / 2;
+			local headerInnerH = lay.headerH - bezel;
+			local headerTextY = py + bezel + (headerInnerH - lay.fontH) / 2;
 			local maxTitleW = diffX - innerL - 16;
 			local displayTitle = (maxTitleW > 40) ? TruncateText(snap.title, maxTitleW) : snap.title;
 
-			DrawShadowText(displayTitle, innerL, headerTextY, COL_WHITE_R, COL_WHITE_G, COL_WHITE_B);
-			DrawShadowText(snap.difficulty, diffX, headerTextY, COL_GOLD_R, COL_GOLD_G, COL_GOLD_B);
+			DrawText(displayTitle, innerL, headerTextY, COL_WARM_R, COL_WARM_G, COL_WARM_B, useFallbackShadow);
+			DrawText(snap.difficulty, diffX, headerTextY, COL_ACTIVE_R, COL_ACTIVE_G, COL_ACTIVE_B, useFallbackShadow);
 
-			// Header divider
+			// Solid warm parchment header divider (matching Application .head)
 			local headerSepY = py + lay.headerH;
-			DrawHLine(px + 12, px + pw - 12, headerSepY, COL_FRAME_R, COL_FRAME_G, COL_FRAME_B);
-			DrawHLine(px + 12, px + pw - 12, headerSepY + 1, COL_FRAME_INNER_R, COL_FRAME_INNER_G, COL_FRAME_INNER_B);
+			DrawHLine(innerL, innerR, headerSepY, COL_WARM_R, COL_WARM_G, COL_WARM_B);
 
-			// Sections and rows
+			// Sections and stat rows
 			local curY = headerSepY + lay.topGap;
+			local accentW = 28;
+			if (innerR - innerL < accentW) {
+				accentW = innerR - innerL;
+			}
 			foreach (sec in snap.sections) {
-				DrawShadowText(sec.title, innerL, curY, COL_GOLD_R, COL_GOLD_G, COL_GOLD_B);
-				local ulY = curY + lay.fontH + 3;
-				DrawHLine(innerL, innerR, ulY, COL_DIVIDER_R, COL_DIVIDER_G, COL_DIVIDER_B);
+				DrawText(sec.title, innerL, curY, COL_WARM_R, COL_WARM_G, COL_WARM_B, useFallbackShadow);
+				local ulY = curY + lay.fontH + 4;
+				DrawHLine(innerL, innerR, ulY, COL_IRON_INNER_R, COL_IRON_INNER_G, COL_IRON_INNER_B);
+				if (accentW > 0) {
+					DrawHLine(innerL, innerL + accentW, ulY, COL_INK_R, COL_INK_G, COL_INK_B);
+				}
 				curY += lay.secHeaderH;
 
 				foreach (row in sec.rows) {
 					local label = row[0];
 					local valText = row[1];
-					local highlight = row[2];
-					DrawShadowText(label, innerL, curY, COL_TEXT_R, COL_TEXT_G, COL_TEXT_B);
+					local style = row[2];
+					DrawText(label, innerL, curY, COL_INK_R, COL_INK_G, COL_INK_B, useFallbackShadow);
 					local vw = MeasureTextWidth(valText);
-					if (highlight) {
-						DrawShadowText(valText, innerR - vw, curY, COL_WHITE_R, COL_WHITE_G, COL_WHITE_B);
+					if (style == "boxed" || style == "focus") {
+						local boxW = vw + 12;
+						local boxH = lay.fontH + 2;
+						local boxX = innerR - boxW;
+						local boxY = curY - 1;
+						if (style == "focus") {
+							DrawRectFrame(boxX, boxY, boxW, boxH, COL_FOCUS_R, COL_FOCUS_G, COL_FOCUS_B);
+							DrawText(valText, boxX + 6, curY, COL_FOCUS_R, COL_FOCUS_G, COL_FOCUS_B, useFallbackShadow);
+						} else {
+							DrawRectFrame(boxX, boxY, boxW, boxH, COL_INK_R, COL_INK_G, COL_INK_B);
+							DrawText(valText, boxX + 6, curY, COL_VALUE_R, COL_VALUE_G, COL_VALUE_B, useFallbackShadow);
+						}
+					} else if (style == "muted") {
+						DrawText(valText, innerR - vw, curY, COL_MUTED_R, COL_MUTED_G, COL_MUTED_B, useFallbackShadow);
 					} else {
-						DrawShadowText(valText, innerR - vw, curY, COL_TEXT_R, COL_TEXT_G, COL_TEXT_B);
+						DrawText(valText, innerR - vw, curY, COL_VALUE_R, COL_VALUE_G, COL_VALUE_B, useFallbackShadow);
 					}
 					curY += lay.rowH;
 				}
 				curY += lay.secGap;
 			}
 
-			// Footer divider + close hint
-			local footerSepY = py + ph - lay.footerH;
-			DrawHLine(px + 16, px + pw - 16, footerSepY, COL_DIVIDER_R, COL_DIVIDER_G, COL_DIVIDER_B);
-			local hintW = MeasureTextWidth(snap.hint);
-			local hintX = px + (pw - hintW) / 2;
-			local hintY = footerSepY + (lay.footerH - lay.fontH) / 2;
-			DrawShadowText(snap.hint, hintX, hintY, COL_MUTED_R, COL_MUTED_G, COL_MUTED_B);
+			// Footer action bar with bevelled keycap badges
+			local footerSepY = py + ph - bezel - lay.footerH;
+			DrawHLine(px + bezel + 1, px + pw - bezel - 2, footerSepY, COL_FOOTER_RULE_R, COL_FOOTER_RULE_G, COL_FOOTER_RULE_B);
+			local capY = footerSepY + (lay.footerH - (lay.fontH + 6)) / 2;
+			local actionY = capY + 3;
+
+			local escW = DrawKeycap("Esc", innerL, capY, lay.fontH, useFallbackShadow);
+			DrawText("Close", innerL + escW + 8, actionY, COL_WARM_R, COL_WARM_G, COL_WARM_B, useFallbackShadow);
+
+			local togCapW = MeasureKeycapWidth(snap.toggleKey);
+			local togTextW = MeasureTextWidth("Toggle");
+			local togStartX = innerR - (togCapW + 8 + togTextW);
+			DrawKeycap(snap.toggleKey, togStartX, capY, lay.fontH, useFallbackShadow);
+			DrawText("Toggle", togStartX + togCapW + 8, actionY, COL_WARM_R, COL_WARM_G, COL_WARM_B, useFallbackShadow);
 		} catch (e) {
 			print("[MidStats] Error in DrawHUD: " + e);
 		}
