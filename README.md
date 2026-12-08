@@ -1,6 +1,6 @@
 # Mid-Mission Stats
 
-A standalone mod for *Thief: The Dark Project Remastered* (`mid_mission_stats.kpf`) that lets you press a hotkey mid-mission to toggle a `DarkOverlay` window showing your live Mission Stats and Campaign Stats, styled after the game's native menus with configurable panel and backdrop opacity.
+A standalone mod for *Thief: The Dark Project Remastered* (`ae_mms.kpf`) that lets you press a hotkey mid-mission to toggle a `DarkOverlay` window showing your live Mission Stats and Campaign Stats, styled after the game's native menus with configurable panel and backdrop opacity.
 
 Because the stats window renders directly through `DarkOverlay`, gameplay continues while it is open (the mission does not pause) and the entire mod is packaged in a single `.kpf` archive with no `local/` folder overrides required.
 
@@ -12,7 +12,7 @@ Because the stats window renders directly through `DarkOverlay`, gameplay contin
 
 ## Installation
 
-1. Copy `mid_mission_stats.kpf` into `<Thief Install Directory>/mods/`.
+1. Copy `ae_mms.kpf` into `<Thief Install Directory>/mods/`.
 2. Enable **Mid-Mission Stats** in the in-game Mods menu if needed.
 
 No `local/` folder setup or `-local` launch option is needed.
