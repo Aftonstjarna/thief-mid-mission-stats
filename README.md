@@ -12,8 +12,11 @@ Because the stats window renders directly through `DarkOverlay`, gameplay contin
 
 ## Installation
 
-1. Copy `ae_mms.kpf` into `<Thief Install Directory>/mods/`.
-2. Enable **Mid-Mission Stats** in the in-game Mods menu if needed.
+1. Open your *Thief: The Dark Project Remastered* install folder (`$GAME_DIR`)
+   (In Steam: right-click the game → **Manage** → **Browse local files**).
+2. Extract `ae_mms-<version>.zip` directly into `$GAME_DIR/` so
+   `mods/ae_mms.kpf` goes into `$GAME_DIR/mods/`.
+3. Enable **Mid-Mission Stats** in **Extras** → **Mods** if needed.
 
 No `local/` folder setup or `-local` launch option is needed.
 
