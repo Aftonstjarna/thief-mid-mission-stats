@@ -44,7 +44,7 @@ class MidMissionStatsOverlay extends IDarkOverlayHandler {
 	static CMD_OPEN = "set mid_stats_open 1";
 	m_sawKeyDown = false;
 
-	// Thief Options taste palette (taste/thief-options/index.html)
+	// Options menu palette
 	static COL_INK_R = 57;
 	static COL_INK_G = 150;
 	static COL_INK_B = 16;

@@ -48,6 +48,7 @@ Settings can be changed in-game through [Mod Configuration Menu (MCM)](https://g
 - Restyled the `DarkOverlay` stats panel to match *Thief Remastered*'s options menu aesthetic: riveted cast-iron vault bezel with rusted-bronze mottling, pitch-black interior, phosphor-green stat labels, crisp white readouts, muted zero counts, and warm parchment headers and footer labels.
 - Added framed loot readout boxes (highlighted bright green at 100% mission loot) and bevelled keycap badges (`Esc` `Close`, bound key/`I` `Toggle`) in the footer bar.
 - Switched to flat crisp text at normal background opacities (`>= 50%`), keeping a 1px black contrast offset only below `50%` opacity.
+- Shortened the archive filename to `ae_mms.kpf` and packaged releases as a single root-extract `ae_mms-2.1.0.zip`.
 
 ### v2.0.1
 - Fixed a crash after loading a save from the pause menu by enabling `DarkOverlay` keyboard capture inside `DrawHUD()` instead of at script load time.
